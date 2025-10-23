@@ -8,7 +8,6 @@ import java.io.File;
 import java.util.Random;
 
 public class EvaluadorModelos {
-
     private final Instances datosEntrenamiento;
     private final Instances datosPrueba;
 
@@ -20,13 +19,11 @@ public class EvaluadorModelos {
     public void evaluar(Classifier modelo, String nombreModelo, int semilla) throws Exception {
         System.out.println("\n==================== Modelo: " + nombreModelo + " ====================");
 
-        // Validacion cruzada (k=10)
         System.out.println("--- Evaluacion con Validacion Cruzada (en datos de entrenamiento) ---");
         Evaluation evalCV = new Evaluation(datosEntrenamiento);
         evalCV.crossValidateModel(modelo, datosEntrenamiento, 10, new Random(semilla));
         imprimirMetricas("CV", evalCV);
 
-        // Entrenamiento y prueba
         modelo.buildClassifier(datosEntrenamiento);
         System.out.println("\n--- Evaluacion en el Conjunto de Prueba ---");
         Evaluation evalTest = new Evaluation(datosEntrenamiento);
@@ -37,7 +34,6 @@ public class EvaluadorModelos {
 
         guardarModelo(modelo, nombreModelo);
     }
-
     private void imprimirMetricas(String prefijo, Evaluation eval) {
         if (prefijo.equals("CV")) {
             System.out.printf("CV Accuracy (promedio): %.2f%%\n", eval.pctCorrect());

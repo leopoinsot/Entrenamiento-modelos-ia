@@ -6,7 +6,6 @@ import weka.filters.Filter;
 import weka.filters.supervised.instance.SMOTE;
 import weka.filters.unsupervised.attribute.Remove;
 import weka.filters.unsupervised.attribute.ReplaceMissingValues;
-import weka.filters.unsupervised.attribute.Standardize;
 import java.util.Random;
 
 public class PreProcesadorDatos {
@@ -14,7 +13,6 @@ public class PreProcesadorDatos {
     public record ConjuntosDeDatos(Instances entrenamiento, Instances validacion, Instances prueba) {}
 
     public Instances preparar(Instances datos) throws Exception {
-        // Eliminar la columna 'id'
         Attribute idAtt = datos.attribute("id");
         if (idAtt != null) {
             Remove remove = new Remove();
@@ -24,7 +22,6 @@ public class PreProcesadorDatos {
             System.out.println("Atributo 'id' eliminado. Atributos restantes: " + datos.numAttributes());
         }
 
-        // Definir el atributo clase
         Attribute classAtt = datos.attribute("diagnosis");
         if (classAtt != null) {
             datos.setClassIndex(classAtt.index());
@@ -32,17 +29,9 @@ public class PreProcesadorDatos {
             datos.setClassIndex(datos.numAttributes() - 1);
         }
         System.out.println("El atributo clase es: " + datos.classAttribute().name());
-
-        // Preprocesamiento
         ReplaceMissingValues rmv = new ReplaceMissingValues();
         rmv.setInputFormat(datos);
         datos = Filter.useFilter(datos, rmv);
-
-        Standardize std = new Standardize();
-        std.setInputFormat(datos);
-        datos = Filter.useFilter(datos, std);
-
-        System.out.println("Datos preprocesados (valores faltantes reemplazados y estandarizacion aplicada).");
         return datos;
     }
 
